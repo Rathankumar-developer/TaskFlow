@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow – Task Management App</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f4;color:#1c1c1a;min-height:100vh}
+
+  /* ── AUTH ── */
+  .auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem;background:#f5f5f4}
+  .auth-card{background:#fff;border:1px solid #e5e5e0;border-radius:16px;padding:2rem;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(0,0,0,.07)}
+  .auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;justify-content:center}
+  .auth-logo-icon{width:42px;height:42px;background:#dbeafe;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#1d4ed8;font-size:22px}
+  .auth-logo h1{font-size:21px;font-weight:600;color:#1c1c1a}
+  .auth-tabs{display:flex;border:1px solid #e5e5e0;border-radius:8px;padding:3px;margin-bottom:1.5rem;background:#f5f5f4}
+  .auth-tab{flex:1;padding:7px;text-align:center;font-size:13px;border-radius:6px;cursor:pointer;color:#6b6b67;transition:.15s;user-select:none}
+  .auth-tab.active{background:#fff;color:#1c1c1a;font-weight:500;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .form-group{margin-bottom:1rem}
+  .form-group label{display:block;font-size:13px;color:#6b6b67;margin-bottom:6px;font-weight:500}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid #e5e5e0;border-radius:8px;font-size:14px;background:#fff;color:#1c1c1a;transition:.15s;font-family:inherit}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+  .form-group textarea{resize:vertical;min-height:72px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btn-primary{width:100%;padding:10px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;margin-top:.5rem;transition:.15s;font-family:inherit}
+  .btn-primary:hover{background:#1d4ed8}
+  .err{color:#dc2626;font-size:12px;margin-top:6px;min-height:18px}
+  .hint{font-size:12px;color:#9b9b97;text-align:center;margin-top:12px}
+
+  /* ── NAVBAR ── */
+  .navbar{display:flex;align-items:center;justify-content:space-between;padding:12px 1.5rem;background:#fff;border-bottom:1px solid #e5e5e0;position:sticky;top:0;z-index:5}
+  .nav-logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;color:#1c1c1a}
+  .nav-logo-icon{width:30px;height:30px;background:#dbeafe;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#1d4ed8;font-size:15px}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:#dbeafe;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+  .nav-username{font-size:13px;color:#6b6b67}
+  .btn-ghost{background:none;border:1px solid #e5e5e0;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer;color:#6b6b67;display:flex;align-items:center;gap:5px;font-family:inherit;transition:.15s}
+  .btn-ghost:hover{background:#f5f5f4;color:#1c1c1a}
+
+  /* ── MAIN ── */
+  .main{padding:1.5rem;max-width:900px;margin:0 auto}
+
+  /* ── STATS ── */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:1.5rem}
+  .stat{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:.875rem 1rem}
+  .stat-label{font-size:12px;color:#9b9b97;margin-bottom:4px;font-weight:500}
+  .stat-value{font-size:26px;font-weight:600}
+  .stat-value.blue{color:#2563eb}
+  .stat-value.green{color:#16a34a}
+  .stat-value.amber{color:#d97706}
+  .stat-value.red{color:#dc2626}
+
+  /* ── TOOLBAR ── */
+  .view-tabs{display:flex;gap:4px;border-bottom:1px solid #e5e5e0;margin-bottom:1rem}
+  .view-tab{padding:8px 16px;font-size:13px;border:none;background:none;cursor:pointer;color:#6b6b67;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:inherit;display:flex;align-items:center;gap:6px;transition:.15s}
+  .view-tab.active{color:#2563eb;border-bottom-color:#2563eb;font-weight:500}
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+  .search-wrap{flex:1;min-width:180px;position:relative}
+  .search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9b9b97;font-size:15px}
+  .search-wrap input{width:100%;padding:8px 10px 8px 34px;border:1px solid #e5e5e0;border-radius:8px;font-size:13px;background:#fff;color:#1c1c1a;font-family:inherit}
+  .search-wrap input:focus{outline:none;border-color:#3b82f6}
+  .filter-select{padding:8px 10px;border:1px solid #e5e5e0;border-radius:8px;font-size:13px;background:#fff;color:#1c1c1a;cursor:pointer;font-family:inherit}
+  .btn-add{display:flex;align-items:center;gap:6px;padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s}
+  .btn-add:hover{background:#1d4ed8}
+
+  /* ── TASK CARDS ── */
+  .task-list{display:flex;flex-direction:column;gap:8px}
+  .task-card{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:1rem 1.125rem;transition:.15s}
+  .task-card:hover{border-color:#c5c5c0;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .task-header{display:flex;align-items:flex-start;gap:10px}
+  .task-check{width:19px;height:19px;border:1.5px solid #c5c5c0;border-radius:50%;cursor:pointer;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .task-check:hover{border-color:#2563eb}
+  .task-check.done{background:#16a34a;border-color:#16a34a;color:#fff}
+  .task-check.done i{font-size:11px}
+  .task-title{font-size:14px;font-weight:500;flex:1;line-height:1.45;color:#1c1c1a}
+  .task-title.done{text-decoration:line-through;color:#9b9b97}
+  .task-actions{display:flex;gap:3px;opacity:0;transition:.15s;flex-shrink:0}
+  .task-card:hover .task-actions{opacity:1}
+  .icon-btn{width:28px;height:28px;border:none;background:none;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#9b9b97;font-size:15px;transition:.15s}
+  .icon-btn:hover{background:#f5f5f4;color:#1c1c1a}
+  .icon-btn.danger:hover{background:#fee2e2;color:#dc2626}
+  .task-desc{font-size:12px;color:#6b6b67;margin-top:5px;padding-left:29px;line-height:1.5}
+  .task-meta{display:flex;align-items:center;gap:8px;margin-top:8px;padding-left:29px;flex-wrap:wrap}
+  .badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+  .badge.todo{background:#fef3c7;color:#92400e}
+  .badge.in-progress{background:#dbeafe;color:#1e40af}
+  .badge.done{background:#dcfce7;color:#166534}
+  .badge.high{background:#fee2e2;color:#991b1b}
+  .badge.medium{background:#fef3c7;color:#92400e}
+  .badge.low{background:#dcfce7;color:#166534}
+  .task-due{font-size:11px;color:#9b9b97;display:flex;align-items:center;gap:3px}
+  .task-due.overdue{color:#dc2626;font-weight:500}
+  .task-due.today{color:#d97706;font-weight:500}
+  .empty-state{text-align:center;padding:4rem 1rem;color:#9b9b97}
+  .empty-state i{font-size:40px;margin-bottom:.75rem;display:block}
+  .empty-state p{font-size:14px}
+
+  /* ── KANBAN ── */
+  .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .kanban-col{background:#f5f5f4;border-radius:12px;padding:.875rem}
+  .kanban-col-header{font-size:13px;font-weight:600;margin-bottom:.875rem;display:flex;align-items:center;justify-content:space-between;color:#1c1c1a}
+  .kanban-count{font-size:11px;background:#fff;border:1px solid #e5e5e0;border-radius:20px;padding:2px 8px;color:#6b6b67}
+  .kanban-card{background:#fff;border:1px solid #e5e5e0;border-radius:8px;padding:.75rem;margin-bottom:8px;font-size:13px;transition:.15s}
+  .kanban-card:hover{border-color:#c5c5c0}
+  .kanban-card-title{font-weight:500;margin-bottom:8px;line-height:1.35;color:#1c1c1a}
+  .kanban-meta{display:flex;align-items:center;justify-content:space-between}
+  .kanban-actions{display:flex;gap:2px;opacity:0;transition:.15s}
+  .kanban-card:hover .kanban-actions{opacity:1}
+  .kanban-empty{font-size:12px;color:#9b9b97;text-align:center;padding:1rem 0}
+
+  /* ── MODAL ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
+  .modal{background:#fff;border-radius:16px;width:100%;max-width:440px;padding:1.5rem;box-shadow:0 20px 60px rgba(0,0,0,.15);max-height:90vh;overflow-y:auto}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+  .modal-header h2{font-size:16px;font-weight:600}
+  .modal-footer{display:flex;gap:10px;margin-top:1.25rem;justify-content:flex-end}
+  .btn-cancel{padding:9px 18px;background:none;border:1px solid #e5e5e0;border-radius:8px;font-size:13px;cursor:pointer;color:#6b6b67;font-family:inherit;transition:.15s}
+  .btn-cancel:hover{background:#f5f5f4}
+  .btn-save{padding:9px 18px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:.15s}
+  .btn-save:hover{background:#1d4ed8}
+
+  /* ── TOAST ── */
+  .toast{position:fixed;bottom:24px;right:24px;background:#1c1c1a;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;z-index:999;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateY(0)}
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:600px){
+    .kanban{grid-template-columns:1fr}
+    .form-row{grid-template-columns:1fr}
+    .nav-username{display:none}
+    .stats{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><i class="ti ti-checkup-list"></i></div>
+      <h1>TaskFlow</h1>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Sign in</div>
+      <div class="auth-tab" onclick="switchTab('register')">Sign up</div>
+    </div>
+    <!-- Login -->
+    <div id="loginForm">
+      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com" value="demo@taskflow.app"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••" value="password123"></div>
+      <div class="err" id="loginErr"></div>
+      <button class="btn-primary" onclick="handleLogin()">Sign in</button>
+      <p class="hint">Demo: demo@taskflow.app / password123</p>
+    </div>
+    <!-- Register -->
+    <div id="registerForm" style="display:none">
+      <div class="form-group"><label>Full name</label><input type="text" id="regName" placeholder="Your name"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="regPass" placeholder="Min. 8 characters"></div>
+      <div class="err" id="regErr"></div>
+      <button class="btn-primary" onclick="handleRegister()">Create account</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" style="display:none">
+  <nav class="navbar">
+    <div class="nav-logo">
+      <div class="nav-logo-icon"><i class="ti ti-checkup-list"></i></div>
+      TaskFlow
+    </div>
+    <div class="nav-right">
+      <div class="avatar" id="userAvatar">DU</div>
+      <span class="nav-username" id="userName">Demo User</span>
+      <button class="btn-ghost" onclick="handleLogout()"><i class="ti ti-logout"></i> Sign out</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <!-- Stats -->
+    <div class="stats" id="statsBar"></div>
+
+    <!-- View Tabs -->
+    <div class="view-tabs">
+      <button class="view-tab active" onclick="switchView('list',this)"><i class="ti ti-list"></i> List</button>
+      <button class="view-tab" onclick="switchView('kanban',this)"><i class="ti ti-layout-kanban"></i> Board</button>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <i class="ti ti-search"></i>
+        <input type="text" placeholder="Search tasks…" oninput="filterTasks(this.value)" id="searchInput">
+      </div>
+      <select class="filter-select" onchange="filterByStatus(this.value)">
+        <option value="all">All statuses</option>
+        <option value="todo">To do</option>
+        <option value="in-progress">In progress</option>
+        <option value="done">Done</option>
+      </select>
+      <select class="filter-select" onchange="filterByPriority(this.value)">
+        <option value="all">All priorities</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+      <button class="btn-add" onclick="openModal()"><i class="ti ti-plus"></i> Add task</button>
+    </div>
+
+    <!-- List View -->
+    <div id="listView">
+      <div class="task-list" id="taskList"></div>
+    </div>
+
+    <!-- Kanban View -->
+    <div id="kanbanView" style="display:none">
+      <div class="kanban" id="kanbanBoard"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="overlayClose(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">New task</h2>
+      <button class="icon-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-group">
+      <label>Title <span style="color:#dc2626">*</span></label>
+      <input type="text" id="taskTitle" placeholder="What needs to be done?">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="taskDesc" placeholder="Add more details (optional)"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Status</label>
+        <select id="taskStatus">
+          <option value="todo">To do</option>
+          <option value="in-progress">In progress</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Priority</label>
+        <select id="taskPriority">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Due date</label>
+      <input type="date" id="taskDue">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveTask()">Save task</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+const USERS = [{ email: "demo@taskflow.app", password: "password123", name: "Demo User" }];
+let currentUser = null;
+let editingId = null;
+let searchQ = "", statusF = "all", priorityF = "all", currentView = "list";
+let nextId = 7;
+
+let tasks = [
+  { id:1, title:"Design wireframes for homepage", desc:"Create low-fidelity wireframes for all key sections", status:"done",        priority:"high",   due:"2026-06-20" },
+  { id:2, title:"Set up project repository",      desc:"Initialize Git repo with proper branching strategy", status:"done",        priority:"medium", due:"2026-06-22" },
+  { id:3, title:"Build REST API endpoints",        desc:"Implement CRUD endpoints for tasks and users",      status:"in-progress", priority:"high",   due:"2026-06-30" },
+  { id:4, title:"Implement authentication",        desc:"JWT-based login and registration flow",             status:"in-progress", priority:"high",   due:"2026-07-02" },
+  { id:5, title:"Write unit tests",                desc:"Cover at least 80% of business logic with tests",  status:"todo",        priority:"medium", due:"2026-07-10" },
+  { id:6, title:"Deploy to staging server",        desc:"Set up CI/CD pipeline and deploy app",             status:"todo",        priority:"low",    due:"2026-07-15" },
+];
+
+// ── AUTH ──────────────────────────────────────────────────
+function switchTab(t) {
+  document.getElementById("loginForm").style.display    = t === "login"    ? "block" : "none";
+  document.getElementById("registerForm").style.display = t === "register" ? "block" : "none";
+  document.querySelectorAll(".auth-tab").forEach((el, i) =>
+    el.classList.toggle("active", (t==="login" && i===0) || (t==="register" && i===1))
+  );
+}
+
+function handleLogin() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const pass  = document.getElementById("loginPass").value;
+  const user  = USERS.find(u => u.email === email && u.password === pass);
+  if (!user) { document.getElementById("loginErr").textContent = "Incorrect email or password."; return; }
+  currentUser = user;
+  document.getElementById("loginErr").textContent = "";
+  document.getElementById("authScreen").style.display = "none";
+  document.getElementById("mainApp").style.display    = "block";
+  document.getElementById("userAvatar").textContent   = user.name.split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2);
+  document.getElementById("userName").textContent     = user.name;
+  renderAll();
+}
+
+function handleRegister() {
+  const name  = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim();
+  const pass  = document.getElementById("regPass").value;
+  const err   = document.getElementById("regErr");
+  if (!name || !email || !pass) { err.textContent = "Please fill in all fields."; return; }
+  if (pass.length < 8)           { err.textContent = "Password must be at least 8 characters."; return; }
+  if (USERS.find(u => u.email === email)) { err.textContent = "Email already registered."; return; }
+  USERS.push({ email, password: pass, name });
+  err.textContent = "";
+  switchTab("login");
+  document.getElementById("loginEmail").value = email;
+  document.getElementById("loginPass").value  = pass;
+  showToast("Account created — sign in now");
+}
+
+function handleLogout() {
+  currentUser = null;
+  document.getElementById("authScreen").style.display = "flex";
+  document.getElementById("mainApp").style.display    = "none";
+  document.getElementById("loginPass").value = "";
+  searchQ = ""; statusF = "all"; priorityF = "all";
+}
+
+// ── FILTERS ───────────────────────────────────────────────
+function getFiltered() {
+  return tasks.filter(t => {
+    const q = searchQ.toLowerCase();
+    return (!q || t.title.toLowerCase().includes(q) || (t.desc||"").toLowerCase().includes(q))
+        && (statusF   === "all" || t.status   === statusF)
+        && (priorityF === "all" || t.priority === priorityF);
+  });
+}
+function filterTasks(v)    { searchQ    = v; renderAll(); }
+function filterByStatus(v) { statusF    = v; renderAll(); }
+function filterByPriority(v){ priorityF = v; renderAll(); }
+
+// ── RENDER ────────────────────────────────────────────────
+function renderStats() {
+  const total  = tasks.length;
+  const done   = tasks.filter(t => t.status === "done").length;
+  const inprog = tasks.filter(t => t.status === "in-progress").length;
+  const today  = new Date(); today.setHours(0,0,0,0);
+  const over   = tasks.filter(t => t.due && t.status !== "done" && new Date(t.due) < today).length;
+  document.getElementById("statsBar").innerHTML = `
+    <div class="stat"><div class="stat-label">Total tasks</div><div class="stat-value blue">${total}</div></div>
+    <div class="stat"><div class="stat-label">Completed</div><div class="stat-value green">${done}</div></div>
+    <div class="stat"><div class="stat-label">In progress</div><div class="stat-value amber">${inprog}</div></div>
+    <div class="stat"><div class="stat-label">Overdue</div><div class="stat-value red">${over}</div></div>
+  `;
+}
+
+function dueMeta(due, status) {
+  if (!due) return "";
+  const d = new Date(due); d.setHours(0,0,0,0);
+  const now = new Date(); now.setHours(0,0,0,0);
+  const diff = Math.round((d - now) / 86400000);
+  const label = d.toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+  const suffix = diff < 0 ? " · Overdue" : diff === 0 ? " · Today" : diff === 1 ? " · Tomorrow" : "";
+  const cls = (diff < 0 && status !== "done") ? "overdue" : diff === 0 ? "today" : "";
+  return `<span class="task-due ${cls}"><i class="ti ti-calendar" style="font-size:11px"></i> ${label}${suffix}</span>`;
+}
+
+function statusLabel(s) {
+  return s === "in-progress" ? "In progress" : s === "todo" ? "To do" : "Done";
+}
+
+function renderList() {
+  const f = getFiltered();
+  if (!f.length) {
+    document.getElementById("taskList").innerHTML =
+      `<div class="empty-state"><i class="ti ti-mood-empty"></i><p>No tasks match your filters</p></div>`;
+    return;
+  }
+  document.getElementById("taskList").innerHTML = f.map(t => `
+    <div class="task-card">
+      <div class="task-header">
+        <div class="task-check ${t.status==="done"?"done":""}" onclick="toggleDone(${t.id})">
+          ${t.status==="done" ? '<i class="ti ti-check"></i>' : ""}
+        </div>
+        <div class="task-title ${t.status==="done"?"done":""}">${escHtml(t.title)}</div>
+        <div class="task-actions">
+          <button class="icon-btn" onclick="openModal(${t.id})" title="Edit task"><i class="ti ti-edit"></i></button>
+          <button class="icon-btn danger" onclick="deleteTask(${t.id})" title="Delete task"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      ${t.desc ? `<div class="task-desc">${escHtml(t.desc)}</div>` : ""}
+      <div class="task-meta">
+        <span class="badge ${t.status}">${statusLabel(t.status)}</span>
+        <span class="badge ${t.priority}">${cap(t.priority)}</span>
+        ${dueMeta(t.due, t.status)}
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderKanban() {
+  const cols = ["todo","in-progress","done"];
+  const labels = { todo:"To do", "in-progress":"In progress", done:"Done" };
+  const f = getFiltered();
+  document.getElementById("kanbanBoard").innerHTML = cols.map(col => {
+    const ct = f.filter(t => t.status === col);
+    return `
+      <div class="kanban-col">
+        <div class="kanban-col-header">${labels[col]} <span class="kanban-count">${ct.length}</span></div>
+        ${ct.length ? ct.map(t => `
+          <div class="kanban-card">
+            <div class="kanban-card-title">${escHtml(t.title)}</div>
+            <div class="kanban-meta">
+              <span class="badge ${t.priority}">${cap(t.priority)}</span>
+              <div class="kanban-actions">
+                <button class="icon-btn" onclick="openModal(${t.id})" title="Edit"><i class="ti ti-edit"></i></button>
+                <button class="icon-btn danger" onclick="deleteTask(${t.id})" title="Delete"><i class="ti ti-trash"></i></button>
+              </div>
+            </div>
+          </div>`).join("") : `<div class="kanban-empty">No tasks</div>`}
+      </div>`;
+  }).join("");
+}
+
+function renderAll() { renderStats(); currentView === "list" ? renderList() : renderKanban(); }
+
+function switchView(v, btn) {
+  currentView = v;
+  document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("listView").style.display   = v === "list"   ? "block" : "none";
+  document.getElementById("kanbanView").style.display = v === "kanban" ? "block" : "none";
+  renderAll();
+}
+
+// ── CRUD ──────────────────────────────────────────────────
+function toggleDone(id) {
+  const t = tasks.find(x => x.id === id);
+  if (t) t.status = t.status === "done" ? "todo" : "done";
+  renderAll();
+}
+
+function deleteTask(id) {
+  if (!confirm("Delete this task?")) return;
+  tasks = tasks.filter(x => x.id !== id);
+  renderAll();
+  showToast("Task deleted");
+}
+
+function openModal(id) {
+  editingId = id || null;
+  document.getElementById("modalTitle").textContent = id ? "Edit task" : "New task";
+  if (id) {
+    const t = tasks.find(x => x.id === id);
+    document.getElementById("taskTitle").value    = t.title;
+    document.getElementById("taskDesc").value     = t.desc || "";
+    document.getElementById("taskStatus").value   = t.status;
+    document.getElementById("taskPriority").value = t.priority;
+    document.getElementById("taskDue").value      = t.due || "";
+  } else {
+    document.getElementById("taskTitle").value    = "";
+    document.getElementById("taskDesc").value     = "";
+    document.getElementById("taskStatus").value   = "todo";
+    document.getElementById("taskPriority").value = "medium";
+    document.getElementById("taskDue").value      = "";
+  }
+  document.getElementById("modal").style.display = "flex";
+  setTimeout(() => document.getElementById("taskTitle").focus(), 50);
+}
+
+function closeModal() { document.getElementById("modal").style.display = "none"; editingId = null; }
+
+function overlayClose(e) { if (e.target === document.getElementById("modal")) closeModal(); }
+
+function saveTask() {
+  const title = document.getElementById("taskTitle").value.trim();
+  if (!title) { document.getElementById("taskTitle").focus(); return; }
+  const data = {
+    title,
+    desc:     document.getElementById("taskDesc").value.trim(),
+    status:   document.getElementById("taskStatus").value,
+    priority: document.getElementById("taskPriority").value,
+    due:      document.getElementById("taskDue").value,
+  };
+  if (editingId) {
+    Object.assign(tasks.find(x => x.id === editingId), data);
+    showToast("Task updated");
+  } else {
+    tasks.push({ id: nextId++, ...data });
+    showToast("Task created");
+  }
+  closeModal();
+  renderAll();
+}
+
+// ── HELPERS ───────────────────────────────────────────────
+function escHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") }
+function cap(s)     { return s.charAt(0).toUpperCase() + s.slice(1) }
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// Keyboard shortcut: Escape closes modal
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+</script>
+</body>
+</html>
